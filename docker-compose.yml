@@ -1,0 +1,37 @@
+# Entorno LOCAL para desarrollar y probar en tu PC:  docker compose up --build
+# (En AWS no se usa este archivo: allá la base de datos será RDS y todo lo crea CloudFormation.)
+
+services:
+  # La base de datos va en su propio contenedor, SEPARADA de la app
+  # (restricción del enunciado: la BD no vive dentro del contenedor de la app).
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: notas
+    ports:
+      - "5432:5432"          # expuesto para poder correr las pruebas (pytest) desde tu PC
+    volumes:
+      - datos_pg:/var/lib/postgresql/data   # los datos sobreviven a `docker compose down`
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d notas"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy   # la API espera a que la BD responda
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/notas
+      # Valores SOLO para desarrollo local. En AWS vendrán de Secrets Manager / SSM.
+      JWT_SECRET: secreto-local-de-desarrollo-no-usar-en-aws-0123456789
+      ADMIN_EMAIL: admin@unal.edu.co
+      ADMIN_PASSWORD: AdminLocal123
+    ports:
+      - "8000:8000"
+
+volumes:
+  datos_pg:

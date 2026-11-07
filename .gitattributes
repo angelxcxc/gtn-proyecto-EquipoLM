@@ -1,0 +1,8 @@
+# En Windows, Git puede convertir los saltos de línea a CRLF y entrypoint.sh deja de
+# funcionar dentro de Linux ("no such file or directory"). Esto obliga a LF.
+*.sh   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.sql  text eol=lf
+*.py   text eol=lf
+Dockerfile text eol=lf
