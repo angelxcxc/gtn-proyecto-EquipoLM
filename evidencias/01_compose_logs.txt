@@ -1,0 +1,117 @@
+﻿db-1   | 2026-11-07T22:30:47.542194787Z The files belonging to this database system will be owned by user "postgres".
+db-1   | 2026-11-07T22:30:47.542576492Z This user must also own the server process.
+db-1   | 2026-11-07T22:30:47.542580082Z 
+db-1   | 2026-11-07T22:30:47.542581101Z The database cluster will be initialized with locale "en_US.utf8".
+db-1   | 2026-11-07T22:30:47.542582060Z The default database encoding has accordingly been set to "UTF8".
+db-1   | 2026-11-07T22:30:47.542582869Z The default text search configuration will be set to "english".
+db-1   | 2026-11-07T22:30:47.542584070Z 
+db-1   | 2026-11-07T22:30:47.542584753Z Data page checksums are disabled.
+db-1   | 2026-11-07T22:30:47.542588326Z 
+db-1   | 2026-11-07T22:30:47.542589136Z fixing permissions on existing directory /var/lib/postgresql/data ... ok
+db-1   | 2026-11-07T22:30:47.547037260Z creating subdirectories ... ok
+db-1   | 2026-11-07T22:30:47.547242046Z selecting dynamic shared memory implementation ... posix
+db-1   | 2026-11-07T22:30:47.568815695Z selecting default max_connections ... 100
+db-1   | 2026-11-07T22:30:47.598033742Z selecting default shared_buffers ... 128MB
+db-1   | 2026-11-07T22:30:47.632388552Z selecting default time zone ... UTC
+db-1   | 2026-11-07T22:30:47.635476104Z creating configuration files ... ok
+db-1   | 2026-11-07T22:30:47.744691017Z running bootstrap script ... ok
+db-1   | 2026-11-07T22:30:47.943305482Z sh: locale: not found
+db-1   | 2026-11-07T22:30:47.943448308Z 2026-11-07 22:30:47.943 UTC [35] WARNING:  no usable system locales were found
+db-1   | 2026-11-07T22:30:48.328117340Z performing post-bootstrap initialization ... ok
+db-1   | 2026-11-07T22:30:49.543989669Z syncing data to disk ... ok
+db-1   | 2026-11-07T22:30:49.544022458Z 
+db-1   | 2026-11-07T22:30:49.544025104Z 
+db-1   | 2026-11-07T22:30:49.544027071Z Success. You can now start the database server using:
+api-1  | 2026-11-07T22:30:51.781720768Z [migrate] aplicando V001__esquema_inicial.sql
+api-1  | 2026-11-07T22:30:53.338404973Z INFO:     Started server process [1]
+api-1  | 2026-11-07T22:30:53.338433860Z INFO:     Waiting for application startup.
+api-1  | 2026-11-07T22:30:53.625496739Z INFO:     Application startup complete.
+api-1  | 2026-11-07T22:30:53.626065652Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+db-1   | 2026-11-07T22:30:49.544029441Z 
+api-1  | 2026-11-07T22:30:56.572805573Z INFO:     127.0.0.1:46094 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:31:26.816919073Z INFO:     127.0.0.1:47918 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:31:57.148161606Z INFO:     127.0.0.1:34410 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:32:24.202227757Z INFO:     172.18.0.1:52398 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:32:24.278719241Z INFO:     172.18.0.1:52398 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+api-1  | 2026-11-07T22:32:27.466152941Z INFO:     127.0.0.1:40358 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:32:57.796073137Z INFO:     127.0.0.1:32936 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:33:03.600478343Z INFO:     172.18.0.1:35184 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:33:03.612138708Z INFO:     172.18.0.1:35190 - "GET /health/db HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:33:03.881528734Z INFO:     172.18.0.1:35196 - "POST /auth/login HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:33:04.149911767Z INFO:     172.18.0.1:35200 - "POST /usuarios HTTP/1.1" 201 Created
+api-1  | 2026-11-07T22:33:04.461116793Z INFO:     172.18.0.1:35210 - "POST /auth/login HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:33:04.739263989Z INFO:     172.18.0.1:35218 - "POST /usuarios HTTP/1.1" 201 Created
+api-1  | 2026-11-07T22:33:05.015631455Z INFO:     172.18.0.1:35226 - "POST /auth/login HTTP/1.1" 200 OK
+db-1   | 2026-11-07T22:30:49.544031159Z     pg_ctl -D /var/lib/postgresql/data -l logfile start
+db-1   | 2026-11-07T22:30:49.544033004Z 
+db-1   | 2026-11-07T22:30:49.544116858Z initdb: warning: enabling "trust" authentication for local connections
+db-1   | 2026-11-07T22:30:49.544121182Z initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+api-1  | 2026-11-07T22:33:05.293005887Z INFO:     172.18.0.1:35228 - "POST /usuarios HTTP/1.1" 201 Created
+db-1   | 2026-11-07T22:30:49.602453180Z waiting for server to start....2026-11-07 22:30:49.602 UTC [41] LOG:  starting PostgreSQL 16.15 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+db-1   | 2026-11-07T22:30:49.607517383Z 2026-11-07 22:30:49.607 UTC [41] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-1   | 2026-11-07T22:30:49.623819617Z 2026-11-07 22:30:49.623 UTC [44] LOG:  database system was shut down at 2026-11-07 22:30:48 UTC
+db-1   | 2026-11-07T22:30:49.633087587Z 2026-11-07 22:30:49.632 UTC [41] LOG:  database system is ready to accept connections
+db-1   | 2026-11-07T22:30:49.675941066Z  done
+db-1   | 2026-11-07T22:30:49.675966162Z server started
+api-1  | 2026-11-07T22:33:05.533734330Z INFO:     172.18.0.1:35232 - "POST /auth/login HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:33:05.578136104Z INFO:     172.18.0.1:35242 - "POST /cursos HTTP/1.1" 201 Created
+api-1  | 2026-11-07T22:33:05.595052069Z INFO:     172.18.0.1:35244 - "POST /cursos/1/estudiantes HTTP/1.1" 201 Created
+db-1   | 2026-11-07T22:30:49.739886636Z CREATE DATABASE
+api-1  | 2026-11-07T22:33:05.608242625Z INFO:     172.18.0.1:35250 - "POST /cursos/1/estudiantes HTTP/1.1" 201 Created
+api-1  | 2026-11-07T22:33:05.647671545Z INFO:     172.18.0.1:35256 - "POST /cursos/1/actividades HTTP/1.1" 201 Created
+db-1   | 2026-11-07T22:30:49.740736919Z 
+api-1  | 2026-11-07T22:33:05.666404249Z INFO:     172.18.0.1:35268 - "POST /cursos/1/actividades HTTP/1.1" 201 Created
+api-1  | 2026-11-07T22:33:05.677120087Z INFO:     172.18.0.1:35276 - "POST /cursos/1/actividades HTTP/1.1" 422 Unprocessable Entity
+api-1  | 2026-11-07T22:33:05.700203631Z INFO:     172.18.0.1:35290 - "POST /notas HTTP/1.1" 201 Created
+api-1  | 2026-11-07T22:33:05.727093949Z INFO:     172.18.0.1:35296 - "POST /notas HTTP/1.1" 201 Created
+db-1   | 2026-11-07T22:30:49.740750814Z 
+db-1   | 2026-11-07T22:30:49.740753587Z /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+api-1  | 2026-11-07T22:33:05.735488065Z INFO:     172.18.0.1:35304 - "POST /notas HTTP/1.1" 422 Unprocessable Entity
+api-1  | 2026-11-07T22:33:05.749404300Z INFO:     172.18.0.1:35314 - "GET /notas HTTP/1.1" 200 OK
+db-1   | 2026-11-07T22:30:49.740757562Z 
+db-1   | 2026-11-07T22:30:49.741345328Z waiting for server to shut down....2026-11-07 22:30:49.741 UTC [41] LOG:  received fast shutdown request
+db-1   | 2026-11-07T22:30:49.752062094Z 2026-11-07 22:30:49.749 UTC [41] LOG:  aborting any active transactions
+api-1  | 2026-11-07T22:33:05.790581731Z INFO:     172.18.0.1:35328 - "GET /cursos/1/mi-definitiva HTTP/1.1" 200 OK
+db-1   | 2026-11-07T22:30:49.752534754Z 2026-11-07 22:30:49.752 UTC [41] LOG:  background worker "logical replication launcher" (PID 47) exited with exit code 1
+api-1  | 2026-11-07T22:33:05.802599229Z INFO:     172.18.0.1:35336 - "GET /notas HTTP/1.1" 401 Unauthorized
+db-1   | 2026-11-07T22:30:49.754623891Z 2026-11-07 22:30:49.754 UTC [42] LOG:  shutting down
+api-1  | 2026-11-07T22:33:05.817675992Z INFO:     172.18.0.1:35350 - "GET /notas HTTP/1.1" 200 OK
+db-1   | 2026-11-07T22:30:49.759411586Z 2026-11-07 22:30:49.759 UTC [42] LOG:  checkpoint starting: shutdown immediate
+api-1  | 2026-11-07T22:33:05.833946106Z INFO:     172.18.0.1:35352 - "GET /notas/1 HTTP/1.1" 404 Not Found
+api-1  | 2026-11-07T22:33:05.858546089Z INFO:     172.18.0.1:35366 - "GET /notas HTTP/1.1" 403 Forbidden
+api-1  | 2026-11-07T22:33:05.869582830Z INFO:     172.18.0.1:35382 - "PUT /notas/1 HTTP/1.1" 403 Forbidden
+api-1  | 2026-11-07T22:33:28.115654786Z INFO:     127.0.0.1:56628 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:33:58.384490824Z INFO:     127.0.0.1:37532 - "GET /health HTTP/1.1" 200 OK
+db-1   | 2026-11-07T22:30:50.061887684Z 2026-11-07 22:30:50.061 UTC [42] LOG:  checkpoint complete: wrote 926 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.022 s, sync=0.261 s, total=0.308 s; sync files=301, longest=0.005 s, average=0.001 s; distance=4283 kB, estimate=4283 kB; lsn=0/1925D60, redo lsn=0/1925D60
+api-1  | 2026-11-07T22:34:28.686418635Z INFO:     127.0.0.1:43912 - "GET /health HTTP/1.1" 200 OK
+db-1   | 2026-11-07T22:30:50.070259366Z 2026-11-07 22:30:50.069 UTC [41] LOG:  database system is shut down
+api-1  | 2026-11-07T22:34:58.984962052Z INFO:     127.0.0.1:60740 - "GET /health HTTP/1.1" 200 OK
+db-1   | 2026-11-07T22:30:50.142564326Z  done
+api-1  | 2026-11-07T22:35:29.226373743Z INFO:     127.0.0.1:33488 - "GET /health HTTP/1.1" 200 OK
+db-1   | 2026-11-07T22:30:50.142601725Z server stopped
+db-1   | 2026-11-07T22:30:50.145312485Z 
+db-1   | 2026-11-07T22:30:50.145331222Z PostgreSQL init process complete; ready for start up.
+api-1  | 2026-11-07T22:35:59.471248743Z INFO:     127.0.0.1:44090 - "GET /health HTTP/1.1" 200 OK
+db-1   | 2026-11-07T22:30:50.145335238Z 
+api-1  | 2026-11-07T22:36:29.733576988Z INFO:     127.0.0.1:35808 - "GET /health HTTP/1.1" 200 OK
+db-1   | 2026-11-07T22:30:50.183333553Z 2026-11-07 22:30:50.183 UTC [1] LOG:  starting PostgreSQL 16.15 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+api-1  | 2026-11-07T22:36:59.962218828Z INFO:     127.0.0.1:48624 - "GET /health HTTP/1.1" 200 OK
+db-1   | 2026-11-07T22:30:50.183525644Z 2026-11-07 22:30:50.183 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-1   | 2026-11-07T22:30:50.183530701Z 2026-11-07 22:30:50.183 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+api-1  | 2026-11-07T22:37:30.263986767Z INFO:     127.0.0.1:54830 - "GET /health HTTP/1.1" 200 OK
+db-1   | 2026-11-07T22:30:50.194983423Z 2026-11-07 22:30:50.194 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+api-1  | 2026-11-07T22:38:00.505150377Z INFO:     127.0.0.1:41170 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:38:30.852618101Z INFO:     127.0.0.1:35700 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:39:01.093720224Z INFO:     127.0.0.1:47686 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:39:31.369213401Z INFO:     127.0.0.1:55788 - "GET /health HTTP/1.1" 200 OK
+db-1   | 2026-11-07T22:30:50.207970063Z 2026-11-07 22:30:50.207 UTC [57] LOG:  database system was shut down at 2026-11-07 22:30:50 UTC
+db-1   | 2026-11-07T22:30:50.217165102Z 2026-11-07 22:30:50.216 UTC [1] LOG:  database system is ready to accept connections
+api-1  | 2026-11-07T22:40:01.640320787Z INFO:     127.0.0.1:47944 - "GET /health HTTP/1.1" 200 OK
+db-1   | 2026-11-07T22:35:50.275065654Z 2026-11-07 22:35:50.274 UTC [55] LOG:  checkpoint starting: time
+api-1  | 2026-11-07T22:40:31.920569746Z INFO:     127.0.0.1:42862 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:41:02.233645690Z INFO:     127.0.0.1:58160 - "GET /health HTTP/1.1" 200 OK
+db-1   | 2026-11-07T22:36:06.190712871Z 2026-11-07 22:36:06.190 UTC [55] LOG:  checkpoint complete: wrote 160 buffers (1.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=15.798 s, sync=0.092 s, total=15.917 s; sync files=77, longest=0.007 s, average=0.002 s; distance=584 kB, estimate=584 kB; lsn=0/19B80E0, redo lsn=0/19B80A8
+api-1  | 2026-11-07T22:41:32.504152930Z INFO:     127.0.0.1:55740 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:42:02.776065934Z INFO:     127.0.0.1:54576 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:42:33.055500401Z INFO:     127.0.0.1:34014 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-11-07T22:43:03.321065256Z INFO:     127.0.0.1:53500 - "GET /health HTTP/1.1" 200 OK
