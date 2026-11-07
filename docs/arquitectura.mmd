@@ -1,0 +1,33 @@
+flowchart TB
+    U["Docente · Estudiante · Administrador<br/>(navegador o cliente HTTP)"]
+    DEV["Equipo en GitHub<br/>CI: cfn-lint en cada PR"]
+
+    subgraph AWS["AWS · us-east-1 · cuenta Learner Lab"]
+        CFN["CloudFormation<br/>crea todo desde iac/"]
+        subgraph VPC["VPC 10.0.0.0/16"]
+            subgraph PUB["Subredes PÚBLICAS · zonas A y B"]
+                ALB["ALB · HTTP :80<br/>grupo de seguridad SG-alb"]
+                ASG["Auto Scaling Group · mín 1 / máx 2<br/>EC2 t3.micro con Docker: API FastAPI :8000<br/>grupo de seguridad SG-app"]
+            end
+            subgraph PRIV["Subredes PRIVADAS · zonas A y B"]
+                RDS[("RDS PostgreSQL · db.t4g.micro · 1 AZ<br/>grupo de seguridad SG-db")]
+            end
+        end
+        subgraph APOYO["Servicios de apoyo (fuera de la VPC)"]
+            direction TB
+            ECR["ECR<br/>imagen Docker"]
+            SM["Secrets Manager<br/>clave de la BD y secreto JWT"]
+            CW["CloudWatch<br/>métricas y alarmas"]
+        end
+    end
+
+    U -- "1 · HTTP :80" --> ALB
+    ALB -- "2 · :8000 y chequeo /health" --> ASG
+    ASG -- "3 · PostgreSQL :5432" --> RDS
+    ASG -. "4 · descarga la imagen" .-> ECR
+    ASG -. "5 · lee los secretos" .-> SM
+    ASG <-. "6 · CPU y alarma: sube o baja instancias" .-> CW
+    DEV -- "PR aprobado: despliegue" --> CFN
+    CFN -. "crea y actualiza" .-> VPC
+    ECR ~~~ SM
+    SM ~~~ CW
