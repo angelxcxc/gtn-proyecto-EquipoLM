@@ -2,7 +2,7 @@
 
 ![Diagrama de arquitectura](arquitectura.png)
 
-> Fuente editable del diagrama: [`arquitectura.mmd`](arquitectura.mmd) (Mermaid).
+> Fuente editable del diagrama: [`arquitectura.drawio`](arquitectura.drawio) (se abre y se edita en [draw.io](https://app.diagrams.net) con los íconos de AWS). Versión alternativa en texto: [`arquitectura.mmd`](arquitectura.mmd) (Mermaid).
 > **Estado del documento:** describe el diseño objetivo. Lo que ya está construido y probado se marca como **Hecho**; el resto está **Planeado** y se irá marcando a medida que se despliegue en AWS.
 
 ## Componentes
