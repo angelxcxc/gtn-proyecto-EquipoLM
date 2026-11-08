@@ -17,7 +17,7 @@ engine = create_engine(
     config.DATABASE_URL,
     pool_size=5,
     max_overflow=5,
-    pool_pre_ping=True,  # comprueba que la conexión sigue viva antes de usarla
+    pool_pre_ping=True,  
 )
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 

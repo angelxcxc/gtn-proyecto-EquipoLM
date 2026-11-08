@@ -29,7 +29,7 @@ S = {
     "instancias_promedio": 1.1,    # mínimo 1, máximo 2 durante las pruebas de carga
     "ebs_gb_por_instancia": 8,
     "rds_gb": 20,
-    "secretos": 2,                 # contraseña de la BD y secreto JWT
+    "secretos": 3,                 # clave de la BD, secreto JWT y clave del administrador
     "alarmas": 2,                  # las 2 que crea el autoescalado por CPU
     "ecr_gb": 0.2,
     "logs_gb": 1,

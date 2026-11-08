@@ -1,51 +1,523 @@
-AWSTemplateFormatVersion: "2010-09-09"
-Description: >
-  Plantilla inicial — GTN 2026-2. Reemplaza/amplía: este ejemplo crea red básica
-  y un bucket con los tags obligatorios. Organiza el proyecto en capas si crece.
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Proyecto 02 GTN-2026-2 - API de evaluaciones.
+  VPC con subredes publicas y privadas en 2 zonas, ALB, Auto Scaling Group (EC2 + Docker),
+  RDS PostgreSQL y secretos en Secrets Manager. Usa LabInstanceProfile (no crea roles IAM).
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: { default: Etiquetas obligatorias }
+        Parameters: [Curso, Equipo, Proyecto, Ambiente]
+      - Label: { default: Aplicacion }
+        Parameters: [RepositorioEcr, EtiquetaImagen, EmailAdmin]
+      - Label: { default: Computo }
+        Parameters: [AmiId, TipoInstancia, PerfilInstancia, InstanciasMinimas]
+      - Label: { default: Base de datos }
+        Parameters: [ClaseBD, AlmacenamientoBD, CifrarBD]
+
 Parameters:
+  Curso:
+    Type: String
+    Default: GTN-2026-2
+  Equipo:
+    Type: String
+    Default: EquipoLM
+  Proyecto:
+    Type: String
+    Default: '02'
   Ambiente:
     Type: String
     Default: lab
-    AllowedValues: [lab, prod]
-  NombreEquipo:
+  RepositorioEcr:
     Type: String
-    Description: nombre corto del equipo (aparece en los nombres de recursos)
+    Default: gtn-api-evaluaciones
+    Description: Nombre del repositorio creado con ecr.yaml
+  EtiquetaImagen:
+    Type: String
+    Default: latest
+    Description: Etiqueta de la imagen Docker a desplegar
+  EmailAdmin:
+    Type: String
+    Default: admin@unal.edu.co
+    Description: Correo del administrador inicial (su clave se genera y queda en Secrets Manager)
+  AmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+    Description: Imagen de servidor (Amazon Linux 2023), la mas reciente
+  TipoInstancia:
+    Type: String
+    Default: t3.micro
+    AllowedValues: [t3.micro, t3.small]
+  PerfilInstancia:
+    Type: String
+    Default: LabInstanceProfile
+    Description: Perfil de instancia que ya existe en el Learner Lab
+  InstanciasMinimas:
+    Type: Number
+    Default: 1
+    MinValue: 0
+    MaxValue: 2
+    Description: Instancias minimas del grupo (0 las apaga; el maximo es siempre 2)
+  ClaseBD:
+    Type: String
+    Default: db.t4g.micro
+    AllowedValues: [db.t4g.micro, db.t3.micro]
+  AlmacenamientoBD:
+    Type: Number
+    Default: 20
+    MinValue: 20
+    MaxValue: 100
+  CifrarBD:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Cifrado en reposo de RDS. Si el lab lo permite, probar con true.
+
 Resources:
-  VPC:
+  # ------------------------------------------------------------------ RED
+  Vpc:
     Type: AWS::EC2::VPC
     Properties:
       CidrBlock: 10.0.0.0/16
       EnableDnsSupport: true
       EnableDnsHostnames: true
       Tags:
-        - {Key: Curso, Value: GTN-2026-2}
-        - {Key: Equipo, Value: !Ref NombreEquipo}
-        - {Key: Ambiente, Value: !Ref Ambiente}
-  SubnetPublica:
+        - { Key: Name, Value: !Sub '${Equipo}-vpc' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-igw' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  AdjuntarIgw:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref InternetGateway
+
+  SubredPublicaA:
     Type: AWS::EC2::Subnet
     Properties:
-      VpcId: !Ref VPC
+      VpcId: !Ref Vpc
       CidrBlock: 10.0.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']
       MapPublicIpOnLaunch: true
-      AvailabilityZone: !Select [0, !GetAZs ""]
       Tags:
-        - {Key: Curso, Value: GTN-2026-2}
-        - {Key: Equipo, Value: !Ref NombreEquipo}
-  BucketDatos:
-    Type: AWS::S3::Bucket
+        - { Key: Name, Value: !Sub '${Equipo}-publica-a' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  SubredPublicaB:
+    Type: AWS::EC2::Subnet
     Properties:
-      BucketName: !Sub "gtn-2026-2-${NombreEquipo}-datos"
-      VersioningConfiguration: {Status: Enabled}
-      PublicAccessBlockConfiguration:
-        BlockPublicAcls: true
-        BlockPublicPolicy: true
-        IgnorePublicAcls: true
-        RestrictPublicBuckets: true
+      VpcId: !Ref Vpc
+      CidrBlock: 10.0.2.0/24
+      AvailabilityZone: !Select [1, !GetAZs '']
+      MapPublicIpOnLaunch: true
       Tags:
-        - {Key: Curso, Value: GTN-2026-2}
-        - {Key: Equipo, Value: !Ref NombreEquipo}
-        - {Key: Proyecto, Value: proyecto-nn}
-        - {Key: Ambiente, Value: !Ref Ambiente}
+        - { Key: Name, Value: !Sub '${Equipo}-publica-b' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  SubredPrivadaA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.0.11.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-privada-a' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  SubredPrivadaB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.0.12.0/24
+      AvailabilityZone: !Select [1, !GetAZs '']
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-privada-b' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  TablaRutasPublica:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-rutas-publicas' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  RutaInternet:
+    Type: AWS::EC2::Route
+    DependsOn: AdjuntarIgw
+    Properties:
+      RouteTableId: !Ref TablaRutasPublica
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+
+  AsocPublicaA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref SubredPublicaA
+      RouteTableId: !Ref TablaRutasPublica
+
+  AsocPublicaB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref SubredPublicaB
+      RouteTableId: !Ref TablaRutasPublica
+
+  # Las subredes privadas NO tienen ruta a internet: la base de datos queda aislada.
+  TablaRutasPrivada:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-rutas-privadas' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  AsocPrivadaA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref SubredPrivadaA
+      RouteTableId: !Ref TablaRutasPrivada
+
+  AsocPrivadaB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref SubredPrivadaB
+      RouteTableId: !Ref TablaRutasPrivada
+
+  # ------------------------------------------------- GRUPOS DE SEGURIDAD
+  SgAlb:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: ALB - HTTP desde internet
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: HTTP desde internet }
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-sg-alb' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  SgApp:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: API - solo recibe trafico del ALB
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 8000, ToPort: 8000, SourceSecurityGroupId: !Ref SgAlb, Description: Puerto de la API solo desde el ALB }
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-sg-app' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  SgDb:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Base de datos - solo recibe trafico de la API
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 5432, ToPort: 5432, SourceSecurityGroupId: !Ref SgApp, Description: PostgreSQL solo desde la API }
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-sg-db' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  # ---------------------------------------------------------- SECRETOS
+  # Ninguna clave se escribe en el repo: se generan al crear el stack.
+  SecretoBD:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Usuario y clave de la base de datos
+      GenerateSecretString:
+        SecretStringTemplate: '{"username":"notas_admin"}'
+        GenerateStringKey: password
+        PasswordLength: 24
+        ExcludePunctuation: true
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-secreto-bd' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  SecretoJwt:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Secreto con el que la API firma los tokens de acceso
+      GenerateSecretString:
+        PasswordLength: 48
+        ExcludePunctuation: true
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-secreto-jwt' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  SecretoAdmin:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Correo y clave del administrador inicial de la API
+      GenerateSecretString:
+        SecretStringTemplate: !Sub '{"email":"${EmailAdmin}"}'
+        GenerateStringKey: password
+        PasswordLength: 20
+        ExcludePunctuation: true
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-secreto-admin' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  # ----------------------------------------------------- BASE DE DATOS
+  GrupoSubredesBD:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Subredes privadas para la base de datos
+      SubnetIds: [!Ref SubredPrivadaA, !Ref SubredPrivadaB]
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-subredes-bd' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  BaseDeDatos:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Delete          # sin copia final: al destruir el stack no queda nada cobrando
+    UpdateReplacePolicy: Delete
+    Properties:
+      Engine: postgres
+      DBInstanceClass: !Ref ClaseBD
+      AllocatedStorage: !Ref AlmacenamientoBD
+      StorageType: gp2
+      DBName: notas
+      MasterUsername: !Sub '{{resolve:secretsmanager:${SecretoBD}:SecretString:username}}'
+      MasterUserPassword: !Sub '{{resolve:secretsmanager:${SecretoBD}:SecretString:password}}'
+      DBSubnetGroupName: !Ref GrupoSubredesBD
+      VPCSecurityGroups: [!Ref SgDb]
+      MultiAZ: false                # el Learner Lab no permite Multi-AZ
+      PubliclyAccessible: false
+      StorageEncrypted: !Ref CifrarBD
+      BackupRetentionPeriod: 1
+      CopyTagsToSnapshot: true
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-bd' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  # ---------------------------------------------------------- COMPUTO
+  PlantillaLanzamiento:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateData:
+        ImageId: !Ref AmiId
+        InstanceType: !Ref TipoInstancia
+        IamInstanceProfile:
+          Name: !Ref PerfilInstancia
+        SecurityGroupIds: [!Ref SgApp]
+        MetadataOptions:
+          HttpTokens: required      # IMDSv2
+          HttpEndpoint: enabled
+        TagSpecifications:
+          - ResourceType: instance
+            Tags:
+              - { Key: Name, Value: !Sub '${Equipo}-api' }
+              - { Key: Curso, Value: !Ref Curso }
+              - { Key: Equipo, Value: !Ref Equipo }
+              - { Key: Proyecto, Value: !Ref Proyecto }
+              - { Key: Ambiente, Value: !Ref Ambiente }
+          - ResourceType: volume
+            Tags:
+              - { Key: Name, Value: !Sub '${Equipo}-api-disco' }
+              - { Key: Curso, Value: !Ref Curso }
+              - { Key: Equipo, Value: !Ref Equipo }
+              - { Key: Proyecto, Value: !Ref Proyecto }
+              - { Key: Ambiente, Value: !Ref Ambiente }
+        UserData:
+          Fn::Base64: !Sub |
+            #!/bin/bash
+            # Sin "set -x": mostraria las claves en el registro de arranque.
+            set -eu
+            REGION=${AWS::Region}
+            REGISTRY=${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com
+            IMAGE=$REGISTRY/${RepositorioEcr}:${EtiquetaImagen}
+
+            dnf install -y docker
+            systemctl enable --now docker
+
+            leer() { aws secretsmanager get-secret-value --region $REGION --secret-id "$1" --query SecretString --output text; }
+            campo() { python3 -c "import json,sys; print(json.load(sys.stdin)['$1'])"; }
+
+            DB=$(leer ${SecretoBD})
+            DB_USER=$(echo "$DB" | campo username)
+            DB_PASS=$(echo "$DB" | campo password)
+            JWT=$(leer ${SecretoJwt})
+            ADM=$(leer ${SecretoAdmin})
+            ADM_EMAIL=$(echo "$ADM" | campo email)
+            ADM_PASS=$(echo "$ADM" | campo password)
+
+            # Si la imagen aun no se ha subido a ECR, se reintenta durante ~10 minutos.
+            for i in $(seq 1 30); do
+              aws ecr get-login-password --region $REGION | docker login --username AWS --password-stdin $REGISTRY \
+                && docker pull $IMAGE && break
+              sleep 20
+            done
+
+            docker run -d --name api --restart unless-stopped -p 8000:8000 \
+              -e DATABASE_URL="postgresql+psycopg://$DB_USER:$DB_PASS@${BaseDeDatos.Endpoint.Address}:5432/notas" \
+              -e JWT_SECRET="$JWT" \
+              -e ADMIN_EMAIL="$ADM_EMAIL" \
+              -e ADMIN_PASSWORD="$ADM_PASS" \
+              $IMAGE
+      TagSpecifications:
+        - ResourceType: launch-template
+          Tags:
+            - { Key: Name, Value: !Sub '${Equipo}-plantilla' }
+            - { Key: Curso, Value: !Ref Curso }
+            - { Key: Equipo, Value: !Ref Equipo }
+            - { Key: Proyecto, Value: !Ref Proyecto }
+            - { Key: Ambiente, Value: !Ref Ambiente }
+
+  GrupoDestino:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !Ref Vpc
+      Protocol: HTTP
+      Port: 8000
+      TargetType: instance
+      HealthCheckPath: /health
+      HealthCheckProtocol: HTTP
+      HealthCheckIntervalSeconds: 15
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+      Matcher:
+        HttpCode: '200'
+      TargetGroupAttributes:
+        - { Key: deregistration_delay.timeout_seconds, Value: '30' }
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-destino' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  Balanceador:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Type: application
+      Scheme: internet-facing
+      Subnets: [!Ref SubredPublicaA, !Ref SubredPublicaB]
+      SecurityGroups: [!Ref SgAlb]
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-alb' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  EscuchaHttp:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref Balanceador
+      Protocol: HTTP
+      Port: 80
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref GrupoDestino
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-escucha-http' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+  GrupoAutoescalado:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    DependsOn: RutaInternet
+    UpdatePolicy:
+      AutoScalingRollingUpdate:
+        MinInstancesInService: 0
+        MaxBatchSize: 1
+    Properties:
+      MinSize: !Ref InstanciasMinimas
+      MaxSize: '2'
+      VPCZoneIdentifier: [!Ref SubredPublicaA, !Ref SubredPublicaB]
+      LaunchTemplate:
+        LaunchTemplateId: !Ref PlantillaLanzamiento
+        Version: !GetAtt PlantillaLanzamiento.LatestVersionNumber
+      TargetGroupARNs: [!Ref GrupoDestino]
+      HealthCheckType: ELB
+      HealthCheckGracePeriod: 300
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-asg', PropagateAtLaunch: false }
+        - { Key: Curso, Value: !Ref Curso, PropagateAtLaunch: true }
+        - { Key: Equipo, Value: !Ref Equipo, PropagateAtLaunch: true }
+        - { Key: Proyecto, Value: !Ref Proyecto, PropagateAtLaunch: true }
+        - { Key: Ambiente, Value: !Ref Ambiente, PropagateAtLaunch: true }
+
+  # Sube una instancia cuando la CPU promedio pasa de 50 % y baja cuando se calma.
+  # CloudFormation crea por debajo las 2 alarmas de CloudWatch.
+  PoliticaCpu:
+    Type: AWS::AutoScaling::ScalingPolicy
+    Properties:
+      AutoScalingGroupName: !Ref GrupoAutoescalado
+      PolicyType: TargetTrackingScaling
+      TargetTrackingConfiguration:
+        PredefinedMetricSpecification:
+          PredefinedMetricType: ASGAverageCPUUtilization
+        TargetValue: 50
+
 Outputs:
-  VPCId: {Value: !Ref VPC}
-  BucketDatos: {Value: !Ref BucketDatos}
+  UrlApi:
+    Description: Direccion de la API (HTTP)
+    Value: !Sub 'http://${Balanceador.DNSName}'
+  SecretoAdmin:
+    Description: Secreto con el correo y la clave del administrador (ver iac/README.md)
+    Value: !Ref SecretoAdmin
+  PuntoFinalBD:
+    Description: Direccion de la base de datos (solo accesible desde la API)
+    Value: !GetAtt BaseDeDatos.Endpoint.Address
+  NombreGrupoAutoescalado:
+    Description: Nombre del Auto Scaling Group (para las metricas de CloudWatch)
+    Value: !Ref GrupoAutoescalado
+  IdVpc:
+    Value: !Ref Vpc

@@ -1,0 +1,48 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Proyecto 02 GTN-2026-2 - Repositorio ECR para la imagen Docker de la API.
+  Se despliega UNA sola vez; la imagen queda guardada entre sesiones del lab.
+
+Parameters:
+  Curso:
+    Type: String
+    Default: GTN-2026-2
+  Equipo:
+    Type: String
+    Default: EquipoLM
+  Proyecto:
+    Type: String
+    Default: '02'
+  Ambiente:
+    Type: String
+    Default: lab
+  NombreRepositorio:
+    Type: String
+    Default: gtn-api-evaluaciones
+    Description: Debe coincidir con el parametro RepositorioEcr de main.yaml
+
+Resources:
+  Repositorio:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Ref NombreRepositorio
+      EmptyOnDelete: true
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules":[{"rulePriority":1,"description":"Conservar solo las ultimas 5 imagenes","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":5},"action":{"type":"expire"}}]}
+      Tags:
+        - { Key: Name, Value: !Sub '${Equipo}-ecr' }
+        - { Key: Curso, Value: !Ref Curso }
+        - { Key: Equipo, Value: !Ref Equipo }
+        - { Key: Proyecto, Value: !Ref Proyecto }
+        - { Key: Ambiente, Value: !Ref Ambiente }
+
+Outputs:
+  UriRepositorio:
+    Description: Direccion del repositorio donde se sube la imagen
+    Value: !GetAtt Repositorio.RepositoryUri
+  RegistroEcr:
+    Description: Registro de ECR (se usa en docker login)
+    Value: !Sub '${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com'

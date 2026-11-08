@@ -14,8 +14,7 @@ router = APIRouter(prefix="/auth", tags=["autenticación"])
 @router.post("/login", response_model=TokenOut)
 def login(datos: LoginIn, db: Session = Depends(get_db)):
     usuario = db.scalar(select(Usuario).where(Usuario.email == datos.email.lower()))
-    # Siempre se verifica un hash (el real o el de relleno) para que el tiempo de respuesta
-    # no delate si el correo existe.
+
     ok = verify_password(datos.password, usuario.password_hash if usuario else HASH_RELLENO)
     if not usuario or not ok:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Correo o contraseña incorrectos")

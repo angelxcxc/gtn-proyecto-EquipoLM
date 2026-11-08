@@ -95,8 +95,7 @@ def crear_actividad(
     db: Session = Depends(get_db),
     sesion: Sesion = Depends(requiere_rol("docente")),
 ):
-    # with_for_update bloquea la fila del curso mientras dura la transacción, para que dos
-    # peticiones simultáneas no sumen más de 100 % entre las dos.
+
     curso = db.scalar(select(Curso).where(Curso.id == curso_id).with_for_update())
     if curso is None or curso.docente_id != sesion.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, NO_EXISTE)

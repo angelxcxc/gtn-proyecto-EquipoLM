@@ -31,7 +31,7 @@ def crear_admin_inicial() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    config.validar()  # sin JWT_SECRET la app se niega a arrancar
+    config.validar()  
     crear_admin_inicial()
     yield
 
@@ -65,6 +65,6 @@ def health_db():
     try:
         with SessionLocal() as db:
             db.execute(text("SELECT 1"))
-    except Exception:  # noqa: BLE001
+    except Exception:  
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Base de datos no disponible")
     return {"status": "ok", "db": "up"}

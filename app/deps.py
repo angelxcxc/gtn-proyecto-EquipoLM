@@ -1,4 +1,4 @@
-"""Dependencias reutilizables: quién es el usuario que hace la petición y qué rol tiene."""
+
 from dataclasses import dataclass
 
 import jwt

@@ -16,7 +16,7 @@
 | Auto Scaling Group (mín. 1, máx. 2) | Mantiene las instancias EC2 y agrega una cuando sube la CPU | Planeado |
 | RDS PostgreSQL `db.t4g.micro` | Base de datos administrada, en subred privada | Planeado |
 | ECR | Guarda la imagen Docker de la API | Planeado |
-| Secrets Manager | Guarda la clave de la base de datos y el secreto de los tokens | Planeado |
+| Secrets Manager | Guarda la clave de la base de datos, el secreto de los tokens y la clave del administrador | Planeado |
 | CloudWatch | Métricas de CPU y alarmas que disparan el autoescalado | Planeado |
 | CloudFormation | Crea todo el entorno desde `iac/` | Planeado |
 | GitHub + `cfn-lint` | Revisión automática de las plantillas en cada pull request | Planeado |
@@ -43,11 +43,12 @@ Las instancias de la API están en subred pública porque una NAT Gateway cuesta
 
 ## Flujo de despliegue
 
-1. Se crea la parte base del entorno con CloudFormation (red, ECR).
-2. Se construye la imagen en el PC y se sube a ECR.
-3. Se crea el resto (base de datos, ALB, instancias) indicando la imagen como parámetro.
-4. Se comprueba con `scripts/smoke_test.py` apuntando al DNS del ALB y se guarda la salida en `evidencias/`.
-5. Al terminar la sesión de trabajo se **destruye el stack**, para no gastar presupuesto.
+1. **Una sola vez:** se crea el repositorio ECR con `iac/ecr.yaml`, se construye la imagen en el PC y se sube. La imagen se conserva entre sesiones.
+2. **En cada sesión:** se crea todo lo demás (red, base de datos, balanceador, instancias, secretos) con `iac/main.yaml`.
+3. Se comprueba con `scripts/smoke_test.py` apuntando al DNS del ALB y se guarda la salida en `evidencias/`.
+4. Al terminar la sesión de trabajo se **destruye el stack principal**, para no gastar presupuesto. El repositorio ECR no se toca.
+
+Los comandos exactos están en [`iac/README.md`](../iac/README.md).
 
 ## Limitaciones conocidas del diseño
 

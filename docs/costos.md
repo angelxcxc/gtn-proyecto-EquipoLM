@@ -6,10 +6,10 @@
 
 | Escenario | Costo estimado |
 |---|---|
-| Stack encendido **las 24 horas del mes** (730 h) | **≈ 58 USD** (supera el objetivo de 15 USD) |
-| Stack encendido **183 horas al mes** (≈ 6 h por día) | **≈ 15 USD** (el límite del objetivo) |
-| 100 horas encendido | ≈ 8.41 USD |
-| 40 horas encendido | ≈ 3.68 USD |
+| Stack encendido **las 24 horas del mes** (730 h) | **≈ 58.5 USD** (supera el objetivo de 15 USD) |
+| Stack encendido **182 horas al mes** (≈ 6 h por día) | **≈ 15 USD** (el límite del objetivo) |
+| 100 horas encendido | ≈ 8.47 USD |
+| 40 horas encendido | ≈ 3.70 USD |
 
 **Conclusión:** el objetivo de 15 USD se cumple operando el entorno **bajo demanda** (crear, trabajar, destruir). El costo por hora encendido es **0.079 USD**. Eso es lo que justifica la decisión 13 de [decisiones](decisiones.md).
 
@@ -25,9 +25,9 @@
 | Disco EBS (8 GB por instancia) | 0.0010 | 0.70 |
 | RDS `db.t4g.micro` | 0.0160 | 11.68 |
 | RDS almacenamiento (20 GB) | 0.0032 | 2.30 |
-| Secrets Manager (2 secretos) | 0.0011 | 0.80 |
+| Secrets Manager (3 secretos) | 0.0016 | 1.20 |
 | Alarmas de CloudWatch (2) | 0.0003 | 0.20 |
-| **Total** | **0.0789** | **57.62** |
+| **Total** | **0.0795** | **58.02** |
 
 Costos fijos que no dependen de las horas: ECR (≈ 0.02 USD) y logs de CloudWatch (≈ 0.50 USD) → **0.52 USD**.
 
@@ -61,11 +61,11 @@ Costos fijos que no dependen de las horas: ECR (≈ 0.02 USD) y logs de CloudWat
 
 1. Entra a `calculator.aws` y pulsa **Create estimate**. Elige la región **US East (N. Virginia)**.
 2. Agrega estos servicios con estos valores:
-   - **Amazon EC2:** 1 instancia `t3.micro`, Linux, bajo demanda. Uso: 183 horas al mes. Almacenamiento: 8 GB gp3.
-   - **Amazon RDS for PostgreSQL:** `db.t4g.micro`, Single-AZ, bajo demanda. Uso: 183 horas al mes. Almacenamiento: 20 GB de uso general.
-   - **Elastic Load Balancing:** 1 Application Load Balancer, 1 GB procesado por hora, 183 horas.
-   - **Public IPv4 Address:** 3 direcciones durante 183 horas.
-   - **AWS Secrets Manager:** 2 secretos.
+   - **Amazon EC2:** 1 instancia `t3.micro`, Linux, bajo demanda. Uso: 182 horas al mes. Almacenamiento: 8 GB gp3.
+   - **Amazon RDS for PostgreSQL:** `db.t4g.micro`, Single-AZ, bajo demanda. Uso: 182 horas al mes. Almacenamiento: 20 GB de uso general.
+   - **Elastic Load Balancing:** 1 Application Load Balancer, 1 GB procesado por hora, 182 horas.
+   - **Public IPv4 Address:** 3 direcciones durante 182 horas.
+   - **AWS Secrets Manager:** 3 secretos.
    - **Amazon CloudWatch:** 2 alarmas y 1 GB de logs.
    - **Amazon ECR:** 1 GB almacenado.
 3. Pulsa **Save and share** y pega el enlace aquí:
