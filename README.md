@@ -5,7 +5,7 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | 02 — API de evaluaciones (notas en línea) |
-| Integrantes | [Miguel Angel Gómez Lara] · [Lina Marcela Pérez Henao] |
+| Integrantes | [Miguel Angel Gómez Lara] [1042577396]· [Lina Marcela Pérez Henao] [1053851487]|
 | URL demo | https://... (se completa cuando esté desplegado en AWS) |
 | Costo mensual real | USD ... (objetivo: USD 15) |
 | Despliegue | `aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-equipolm --capabilities CAPABILITY_NAMED_IAM` |
