@@ -1,0 +1,23 @@
+name: Validar CloudFormation
+
+on:
+  pull_request:
+    paths:
+      - "iac/**"
+  push:
+    branches: [main]
+    paths:
+      - "iac/**"
+
+jobs:
+  cfn-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar cfn-lint
+        run: pip install cfn-lint
+
+      - name: Validar las plantillas de iac/
+        run: cfn-lint iac/*.yaml
