@@ -54,4 +54,3 @@ Ver `docs/costos.md` — estimado vs real y optimizaciones aplicadas.
    - Documentación interactiva: http://localhost:8000/docs
    - Prueba de punta a punta: `python scripts/smoke_test.py --url http://localhost:8000 --admin-email admin@unal.edu.co --admin-password AdminLocal123`
 2. **AWS**: `aws cloudformation deploy ...` (ver `iac/README.md`)
-prueba
