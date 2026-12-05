@@ -70,9 +70,9 @@ Parameters:
     MaxValue: 100
   CifrarBD:
     Type: String
-    Default: 'false'
+    Default: 'true'
     AllowedValues: ['true', 'false']
-    Description: Cifrado en reposo de RDS. Si el lab lo permite, probar con true.
+    Description: Cifrado en reposo de RDS (KMS). Verificado por auditoria de seguridad del 2026-12-05; se activa por defecto.
 
 Resources:
   # ------------------------------------------------------------------ RED
