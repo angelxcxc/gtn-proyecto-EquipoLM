@@ -73,6 +73,7 @@ Costos fijos que no dependen de las horas: ECR (≈ 0.02 USD) y logs de CloudWat
    Enlace de la estimación: `[https://calculator.aws/#/estimate?id=9df2262ef24f1a747c49bc6f053f4983e0c21275]`
 
 4. Si el total de la calculadora difiere de este documento, **gana la calculadora**: se actualiza este archivo y se explica la diferencia.
+**Diferencia encontrada (2026-12-05):** la calculadora dio un total de **42.48 USD/mes**, mayor a los ~15 USD del escenario de 182 horas. La causa es el Elastic Load Balancing: la calculadora de AWS no permite indicar "horas de uso al mes" para el ALB, así que asume que existe el mes completo (730 horas) y lo cobra en 22.27 USD, en vez de las ~5.55 USD que le corresponderían a 182 horas (0.0305 USD/hora x 182 h). Esta es una limitación conocida de la herramienta, no un error de configuración. El resto de servicios (EC2, RDS, IPs públicas) sí se configuraron con el límite real de 182 horas/mes.
 
 ## Costo real (se llena después del despliegue)
 
