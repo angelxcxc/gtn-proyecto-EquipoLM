@@ -23,8 +23,7 @@ def _consulta_base():
 
 
 def _solo_visibles(q, sesion: Sesion):
-    """HU-03: cada nota solo es visible para su dueño (el estudiante) y para el docente
-    del curso que la registró. El administrador NO ve notas: administra cuentas, no datos."""
+    """HU-03: la nota solo es visible para el estudiante dueño y el docente del curso."""
     if sesion.rol == "estudiante":
         return q.where(Nota.estudiante_id == sesion.id)
     return q.where(Curso.docente_id == sesion.id)

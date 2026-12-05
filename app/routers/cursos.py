@@ -21,10 +21,7 @@ def _actividad_out(a: Actividad) -> ActividadOut:
 
 
 def _curso_visible(db: Session, curso_id: int, sesion: Sesion) -> Curso:
-    """Devuelve el curso solo si esta persona puede verlo; si no, 404.
-
-    Se responde 404 (y no 403) a propósito: así nadie puede descubrir qué ids existen.
-    """
+    """Curso visible para esta persona; si no, 404 (nunca 403, para no revelar ids)."""
     curso = db.get(Curso, curso_id)
     if curso is not None:
         if sesion.rol == "admin":

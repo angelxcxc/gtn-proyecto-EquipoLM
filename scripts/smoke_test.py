@@ -1,15 +1,7 @@
 #!/usr/bin/env python3
-"""Prueba de humo de punta a punta contra una API YA en marcha (local o en AWS).
-
-Cuenta la historia completa: el admin crea un docente y dos estudiantes, el docente
-registra notas, el estudiante consulta su promedio y se comprueba que nadie ve datos ajenos.
-Sirve para generar evidencia: guarda su salida en la carpeta `evidencias/`.
-
-Solo usa la librería estándar de Python (no hay que instalar nada).
-
-Uso:
+"""Prueba de humo de punta a punta contra una API ya en marcha (local o en AWS).
+Solo usa la librería estándar. Uso:
   python scripts/smoke_test.py --url http://localhost:8000 --admin-email admin@unal.edu.co --admin-password AdminLocal123
-  python scripts/smoke_test.py --url http://<DNS-DEL-ALB> --admin-email ... --admin-password ...
 """
 import argparse
 import json

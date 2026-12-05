@@ -1,12 +1,5 @@
-"""Preparación de las pruebas.
-
-Las pruebas usan un PostgreSQL REAL (no un simulado), con una base de datos aparte
-llamada `notas_test` que se borra y se recrea en cada corrida. Así también se prueba
-que las migraciones SQL y los modelos de Python concuerdan.
-
-Variable opcional: TEST_ADMIN_URL = conexión al servidor con permiso para crear bases de datos
-(por defecto, el PostgreSQL del docker-compose en localhost:5432).
-"""
+"""Preparación de las pruebas: usan un PostgreSQL real, en una BD aparte (`notas_test`)
+que se borra y se recrea en cada corrida."""
 import os
 
 import psycopg

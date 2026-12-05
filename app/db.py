@@ -1,8 +1,4 @@
-"""Conexión a la base de datos (SQLAlchemy).
-
-`engine` mantiene un pequeño grupo de conexiones abiertas a PostgreSQL y las reutiliza;
-abrir una conexión nueva por cada petición sería lento el día de boletines.
-"""
+"""Conexión a la base de datos (pool de SQLAlchemy)."""
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
@@ -17,13 +13,13 @@ engine = create_engine(
     config.DATABASE_URL,
     pool_size=5,
     max_overflow=5,
-    pool_pre_ping=True,  
+    pool_pre_ping=True,
 )
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
 def get_db():
-    """Entrega una sesión por petición y la cierra al terminar (FastAPI la inyecta)."""
+    """Sesión por petición; se cierra al terminar."""
     db = SessionLocal()
     try:
         yield db

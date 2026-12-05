@@ -1,8 +1,4 @@
-"""Modelos: cada clase es el reflejo en Python de una tabla creada por las migraciones.
-
-OJO: las tablas las crea SQL (db/migrations/), no estas clases. Si cambias una tabla,
-se hace una migración nueva Y se actualiza el modelo aquí.
-"""
+"""Modelos ORM; las tablas las crean las migraciones SQL (db/migrations/), no estas clases."""
 from datetime import datetime
 from decimal import Decimal
 

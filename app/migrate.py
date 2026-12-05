@@ -1,13 +1,5 @@
-"""Ejecutor de migraciones: aplica, en orden, los archivos db/migrations/V###__*.sql.
-
-Cómo funciona (de cero):
-  1. Se crea una tabla `schema_migrations` que anota qué versiones ya se aplicaron.
-  2. Se leen los archivos V001, V002... y se aplican SOLO los que faltan.
-  3. Cada archivo se aplica en una transacción: o queda completo o no queda nada.
-  4. Un "candado" de PostgreSQL evita que dos instancias de la app migren a la vez
-     (en AWS puede haber varias instancias arrancando al mismo tiempo).
-
-Se ejecuta con:  python -m app.migrate
+"""Aplica en orden los archivos db/migrations/V###__*.sql; un candado evita que dos
+instancias migren a la vez. Se ejecuta con:  python -m app.migrate
 """
 import os
 import pathlib
@@ -20,7 +12,7 @@ from app import config
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 CARPETA = pathlib.Path(os.environ.get("MIGRATIONS_DIR", RAIZ / "db" / "migrations"))
-ID_CANDADO = 727274  # número cualquiera, pero igual en todas las instancias
+ID_CANDADO = 727274  # mismo valor en todas las instancias
 
 
 def _url_psycopg(url: str) -> str:

@@ -1,7 +1,5 @@
--- V001 · Esquema inicial de la API de evaluaciones
--- Escala de notas: 0.0 a 5.0 (una cifra decimal).
--- Regla de oro de las migraciones: una vez aplicada en algún ambiente, este archivo
--- NO se edita. Cualquier cambio nuevo va en un archivo nuevo (V002__..., V003__...).
+-- V001 · Esquema inicial. Notas: 0.0 a 5.0.
+-- Una vez aplicado, este archivo no se edita; los cambios van en uno nuevo (V002__...).
 
 CREATE TABLE usuarios (
     id             BIGSERIAL     PRIMARY KEY,

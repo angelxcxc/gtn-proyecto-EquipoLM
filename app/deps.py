@@ -17,12 +17,7 @@ class Sesion:
 
 
 def usuario_actual(cred: HTTPAuthorizationCredentials | None = Depends(esquema)) -> Sesion:
-    """Lee el token. Sin token o con token inválido -> 401.
-
-    Decisión: se confía en los datos firmados dentro del token (id y rol) en vez de
-    consultar la base de datos en cada petición. Es más rápido el día de boletines;
-    el costo es que un cambio de rol tarda hasta JWT_MINUTOS en hacer efecto.
-    """
+    """Lee el token (401 si falta o es inválido); el rol viene del propio token (ver decisión 11)."""
     if cred is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Falta el token de acceso",
                             headers={"WWW-Authenticate": "Bearer"})
@@ -35,7 +30,7 @@ def usuario_actual(cred: HTTPAuthorizationCredentials | None = Depends(esquema))
 
 
 def requiere_rol(*roles: str):
-    """Fábrica de dependencias: permite el paso solo a los roles indicados (si no -> 403)."""
+    """Permite el paso solo a los roles indicados (si no, 403)."""
 
     def comprobar(sesion: Sesion = Depends(usuario_actual)) -> Sesion:
         if sesion.rol not in roles:

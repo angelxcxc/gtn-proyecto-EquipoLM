@@ -1,9 +1,4 @@
-"""Contraseñas y tokens.
-
-- Las contraseñas NUNCA se guardan: se guarda su "hash" (una huella irreversible, bcrypt).
-- Tras el login se entrega un token JWT firmado. El cliente lo envía en cada petición
-  (cabecera `Authorization: Bearer <token>`) y así la API sabe quién es sin volver a pedir la clave.
-"""
+"""Hash de contraseñas (bcrypt) y tokens JWT de sesión."""
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
@@ -27,8 +22,7 @@ def verify_password(password: str, password_hash: str) -> bool:
         return False
 
 
-# Hash de relleno: si el correo no existe igual se calcula un bcrypt, para que
-# la respuesta tarde lo mismo y nadie pueda adivinar qué correos están registrados.
+# Hash de relleno para igualar el tiempo de respuesta y no filtrar qué correos existen.
 HASH_RELLENO = hash_password("relleno-para-igualar-tiempos")
 
 

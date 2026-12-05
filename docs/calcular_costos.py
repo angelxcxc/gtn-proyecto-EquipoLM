@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 """Cálculo reproducible del costo del escenario (us-east-1, bajo demanda).
-
-Cómo se usa:  python docs/calcular_costos.py
-Si un precio cambia, se edita en la sección PRECIOS y se vuelve a correr.
-Es una ESTIMACIÓN: el número oficial sale de la calculadora de AWS y de Billing.
+Uso:  python docs/calcular_costos.py
 """
 
 # ---------------- PRECIOS (USD, us-east-1) ----------------

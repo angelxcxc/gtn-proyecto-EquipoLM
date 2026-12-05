@@ -1,2 +1,3 @@
 # Evidencias
-Aquí van las evidencias de laboratorios (lab01–lab06) e hitos: capturas (PNG con nombre claro, p.ej. `lab05-stack-create.png`) y notas. El video de respaldo de la sustentación (2 min) también vive aquí.
+
+Capturas y archivos de texto que respaldan cada parte del proyecto (despliegue, autoescalado, seguridad, costos), numerados en el orden en que se generaron. Ver `evidencias/lab06_seguridad.md` para la auditoría de seguridad.

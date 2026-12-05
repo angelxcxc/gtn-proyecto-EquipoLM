@@ -31,7 +31,7 @@ def crear_admin_inicial() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    config.validar()  
+    config.validar()
     crear_admin_inicial()
     yield
 
@@ -51,11 +51,7 @@ app.include_router(notas.router)
 
 @app.get("/health", tags=["salud"])
 def health():
-    """Chequeo superficial: ¿el proceso está vivo? Es el que usará el balanceador (ALB).
-
-    A propósito NO toca la base de datos: si la BD se cae un momento, no queremos que el
-    ALB marque todas las instancias como muertas y las reemplace en bucle.
-    """
+    """Chequeo superficial para el ALB (no toca la BD; ver decisión 15)."""
     return {"status": "ok", "version": config.VERSION}
 
 
@@ -65,6 +61,6 @@ def health_db():
     try:
         with SessionLocal() as db:
             db.execute(text("SELECT 1"))
-    except Exception:  
+    except Exception:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Base de datos no disponible")
     return {"status": "ok", "db": "up"}

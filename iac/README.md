@@ -130,7 +130,7 @@ Todos tienen un valor por defecto, así que el comando del paso 3 funciona tal c
 | `PerfilInstancia` | `LabInstanceProfile` | Perfil que ya existe en el lab |
 | `InstanciasMinimas` | `1` | Instancias mínimas (el máximo es 2) |
 | `ClaseBD`, `AlmacenamientoBD` | `db.t4g.micro`, `20` | Tamaño de la base de datos |
-| `CifrarBD` | `false` | Cifrado de la base de datos; probar con `true` si el lab lo permite |
+| `CifrarBD` | `true` | Cifrado en reposo de RDS (KMS); se verificó que el lab lo permite |
 
 ## Problemas frecuentes
 
@@ -138,6 +138,6 @@ Todos tienen un valor por defecto, así que el comando del paso 3 funciona tal c
 |---|---|
 | `ExpiredToken` o `InvalidClientTokenId` | El lab se apagó o cambió de sesión. Enciéndelo y vuelve a pegar las credenciales. |
 | El stack termina en `ROLLBACK_COMPLETE` | Mira qué recurso falló: `aws cloudformation describe-stack-events --stack-name gtn-equipolm --query "StackEvents[?contains(ResourceStatus,'FAILED')].[LogicalResourceId,ResourceStatusReason]" --output table`. Luego destruye el stack fallido con `delete-stack` antes de volver a intentar. |
-| Falla la base de datos por cifrado | Deja `CifrarBD=false` (es el valor por defecto). |
+| Falla la base de datos por cifrado | Prueba con `CifrarBD=false`; el lab debería permitir `true` (valor por defecto), pero si falla es la salida. |
 | Las instancias nunca pasan a `healthy` | Casi siempre la imagen no está en ECR o se construyó para otro procesador. Repite el paso 2 con `--platform linux/amd64`. Las instancias reintentan descargarla durante unos 10 minutos. |
 | `Unable to locate credentials` | El archivo debe llamarse exactamente `credentials`, sin `.txt`. |

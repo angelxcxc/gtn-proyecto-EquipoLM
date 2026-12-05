@@ -14,13 +14,7 @@ def _r(x: Decimal) -> float:
 
 
 def calcular_definitiva(db: Session, curso_id: int, estudiante_id: int) -> dict:
-    """Promedio ponderado de un estudiante en un curso.
-
-    Ejemplo: Parcial (30 %) = 4.0 y Taller (20 %) = 3.0, y aún falta un Proyecto (50 %).
-      - acumulado          = 4.0*0.30 + 3.0*0.20 = 1.80  (puntos que ya "tiene ganados" de 5.0)
-      - porcentaje_evaluado = 30 + 20 = 50 %
-      - definitiva_parcial  = 1.80 / 0.50 = 3.60         (su promedio sobre lo ya calificado)
-    """
+    """Promedio ponderado de un estudiante en un curso (definitiva parcial sobre lo ya calificado)."""
     filas = db.execute(
         select(Actividad.id, Actividad.nombre, Actividad.peso, Nota.valor)
         .outerjoin(

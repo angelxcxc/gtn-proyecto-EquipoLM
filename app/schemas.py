@@ -1,8 +1,4 @@
-"""Formas de los datos que entran y salen por la API (validación automática con Pydantic).
-
-Si alguien envía un dato que no cumple (nota de 7.0, peso negativo, correo mal escrito...),
-FastAPI responde 422 sin que tengamos que escribir esas comprobaciones a mano.
-"""
+"""Esquemas Pydantic: validan lo que entra y sale de la API."""
 from datetime import datetime
 from decimal import Decimal
 from typing import Literal
@@ -33,7 +29,7 @@ class UsuarioIn(BaseModel):
     @field_validator("password")
     @classmethod
     def maximo_72_bytes(cls, v: str) -> str:
-        # bcrypt solo mira los primeros 72 BYTES (una tilde ocupa 2 bytes).
+        # bcrypt solo mira los primeros 72 bytes (una tilde ocupa 2 bytes).
         if len(v.encode("utf-8")) > 72:
             raise ValueError("La contraseña no puede superar 72 bytes")
         return v
