@@ -3,23 +3,23 @@
 ![Diagrama de arquitectura](arquitectura.png)
 
 > Fuente editable del diagrama: [`arquitectura.drawio`](arquitectura.drawio) (se abre y se edita en [draw.io](https://app.diagrams.net) con los íconos de AWS). Versión alternativa en texto: [`arquitectura.mmd`](arquitectura.mmd) (Mermaid).
-> **Estado del documento:** describe el diseño objetivo. Lo que ya está construido y probado se marca como **Hecho**; el resto está **Planeado** y se irá marcando a medida que se despliegue en AWS.
+> **Estado:** todo el diseño descrito aquí fue desplegado y probado en AWS el 2026-12-05 (ver `evidencias/`).
 
 ## Componentes
 
 | Componente | Qué hace | Estado |
 |---|---|---|
-| API FastAPI (contenedor Docker) | Login, usuarios, cursos, actividades y notas; promedio ponderado; `/health` y `/health/db` | **Hecho** (probada en local, 13 pruebas automáticas y 22 comprobaciones de punta a punta) |
-| PostgreSQL | Guarda usuarios, cursos, inscripciones, actividades y notas. Esquema versionado en `db/migrations/` | **Hecho** en local (contenedor aparte); RDS **Planeado** |
-| VPC con 2 zonas | Red propia. Subredes públicas (ALB y API) y privadas (base de datos) | Planeado |
-| ALB | Recibe el tráfico HTTP y lo reparte entre las instancias sanas, usando `/health` | Planeado |
-| Auto Scaling Group (mín. 1, máx. 2) | Mantiene las instancias EC2 y agrega una cuando sube la CPU | Planeado |
-| RDS PostgreSQL `db.t4g.micro` | Base de datos administrada, en subred privada | Planeado |
-| ECR | Guarda la imagen Docker de la API | Planeado |
-| Secrets Manager | Guarda la clave de la base de datos, el secreto de los tokens y la clave del administrador | Planeado |
-| CloudWatch | Métricas de CPU y alarmas que disparan el autoescalado | Planeado |
-| CloudFormation | Crea todo el entorno desde `iac/` | Planeado |
-| GitHub + `cfn-lint` | Revisión automática de las plantillas en cada pull request | Planeado |
+| API FastAPI (contenedor Docker) | Login, usuarios, cursos, actividades y notas; promedio ponderado; `/health` y `/health/db` | **Hecho** (pruebas automáticas y prueba de punta a punta contra AWS, `evidencias/05_smoke_aws.txt`) |
+| PostgreSQL | Guarda usuarios, cursos, inscripciones, actividades y notas. Esquema versionado en `db/migrations/` | **Hecho** en local y en RDS |
+| VPC con 2 zonas | Red propia. Subredes públicas (ALB y API) y privadas (base de datos) | **Hecho** |
+| ALB | Recibe el tráfico HTTP y lo reparte entre las instancias sanas, usando `/health` | **Hecho** (`evidencias/07_swagger_docs.png`) |
+| Auto Scaling Group (mín. 1, máx. 2) | Mantiene las instancias EC2 y agrega una cuando sube la CPU | **Hecho**, probado con carga real: escaló de 1 a 2 instancias y volvió a 1 (`evidencias/06_escalado_autoscaling.txt`, `evidencias/11_scale_in_autoscaling.txt`) |
+| RDS PostgreSQL `db.t4g.micro` | Base de datos administrada, en subred privada, con cifrado en reposo (KMS) | **Hecho** |
+| ECR | Guarda la imagen Docker de la API | **Hecho** (stack `gtn-equipolm-ecr`, se conserva entre sesiones) |
+| Secrets Manager | Guarda la clave de la base de datos, el secreto de los tokens y la clave del administrador | **Hecho** |
+| CloudWatch | Métricas de CPU y alarmas que disparan el autoescalado | **Hecho** |
+| CloudFormation | Crea todo el entorno desde `iac/` | **Hecho** (`iac/main.yaml`, `iac/ecr.yaml`) |
+| GitHub + `cfn-lint` | Revisión automática de las plantillas en cada pull request | **Hecho** (`.github/workflows/cfn-lint.yml`) |
 
 ## Flujos (los números coinciden con el diagrama)
 
@@ -39,7 +39,9 @@
 | API (`SG-app`) | Subred pública | **Solo el ALB**, por el puerto 8000 |
 | Base de datos (`SG-db`) | Subred privada, sin IP pública | **Solo la API**, por el puerto 5432 |
 
-Las instancias de la API están en subred pública porque una NAT Gateway cuesta unos 0.045 USD por hora (tarifa pública, a confirmar en la calculadora), que por sí sola se comería casi la mitad del presupuesto. Se compensa con el grupo de seguridad que solo deja pasar al ALB. Ver [decisiones](decisiones.md).
+Verificado en la auditoría de seguridad del 2026-12-05 (`evidencias/lab06_seguridad.md`, `evidencias/08_security_groups.txt`).
+
+Las instancias de la API están en subred pública porque una NAT Gateway cuesta unos 0.045 USD por hora (tarifa pública), que por sí sola se comería casi la mitad del presupuesto. Se compensa con el grupo de seguridad que solo deja pasar al ALB. Ver [decisiones](decisiones.md).
 
 ## Flujo de despliegue
 
@@ -53,5 +55,6 @@ Los comandos exactos están en [`iac/README.md`](../iac/README.md).
 ## Limitaciones conocidas del diseño
 
 - **Solo HTTP.** El ALB no tiene HTTPS porque no hay dominio ni certificado. Las contraseñas y los tokens viajarían sin cifrar. Por eso la demo usa únicamente datos de prueba.
-- **Base de datos en una sola zona.** El Learner Lab no permite Multi-AZ (según el documento de servicios del lab que revisamos). Si esa zona cae, la API deja de funcionar hasta que vuelva.
+- **Base de datos en una sola zona.** El Learner Lab no permite Multi-AZ. Si esa zona cae, la API deja de funcionar hasta que vuelva.
 - **Costo.** El stack encendido todo el mes superaría el objetivo de 15 USD. Se opera bajo demanda; ver [costos](costos.md).
+- **Permisos de IAM más amplios de lo ideal.** Se usa `LabRole`/`LabInstanceProfile` porque el Learner Lab no permite crear roles propios con permisos mínimos (ver auditoría de seguridad).
