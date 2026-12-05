@@ -1,0 +1,26 @@
+﻿Prueba de humo contra http://gtn-eq-Balan-F8P3NdmFz0u8-1291586687.us-east-1.elb.amazonaws.com  ┬À  2026-12-05T11:25:19
+
+[OK] GET /health  (esperado=200, obtenido=200)
+[OK] GET /health/db  (esperado=200, obtenido=200)
+[OK] login del administrador  (esperado=200, obtenido=200)
+[OK] admin crea docente 'docente'  (esperado=201, obtenido=201)
+[OK] admin crea estudiante 'ana'  (esperado=201, obtenido=201)
+[OK] admin crea estudiante 'beto'  (esperado=201, obtenido=201)
+[OK] admin crea el curso  (esperado=201, obtenido=201)
+[OK] admin inscribe a ana  (esperado=201, obtenido=201)
+[OK] admin inscribe a beto  (esperado=201, obtenido=201)
+[OK] docente crea actividad Parcial (30 %)  (esperado=201, obtenido=201)
+[OK] docente crea actividad Taller (20 %)  (esperado=201, obtenido=201)
+[OK] pesos que suman m├ís de 100 % se rechazan  (esperado=422, obtenido=422)
+[OK] docente registra Parcial=4.0 a Ana  (esperado=201, obtenido=201)
+[OK] docente registra Taller=3.0 a Ana  (esperado=201, obtenido=201)
+[OK] nota fuera de rango (5.5) se rechaza  (esperado=422, obtenido=422)
+[OK] Ana ve sus 2 notas  (esperado=(200, 2), obtenido=(200, 2))
+[OK] promedio ponderado de Ana (HU-02)  (esperado=(200, 3.6), obtenido=(200, 3.6))
+[OK] sin token -> 401  (esperado=401, obtenido=401)
+[OK] Beto NO ve las notas de Ana (lista vac├¡a)  (esperado=(200, []), obtenido=(200, []))
+[OK] Beto NO puede abrir la nota de Ana por id -> 404  (esperado=404, obtenido=404)
+[OK] el administrador NO lee notas -> 403  (esperado=403, obtenido=403)
+[OK] un estudiante NO puede corregir notas -> 403  (esperado=403, obtenido=403)
+
+RESULTADO: todas las comprobaciones pasaron
