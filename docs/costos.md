@@ -70,7 +70,7 @@ Costos fijos que no dependen de las horas: ECR (≈ 0.02 USD) y logs de CloudWat
    - **Amazon ECR:** 1 GB almacenado.
 3. Pulsa **Save and share** y pega el enlace aquí:
 
-   Enlace de la estimación: `[pendiente: pegar el enlace de la calculadora]`
+   Enlace de la estimación: `[https://calculator.aws/#/estimate?id=9df2262ef24f1a747c49bc6f053f4983e0c21275]`
 
 4. Si el total de la calculadora difiere de este documento, **gana la calculadora**: se actualiza este archivo y se explica la diferencia.
 
