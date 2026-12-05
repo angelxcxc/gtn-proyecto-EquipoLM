@@ -78,4 +78,4 @@ Costos fijos que no dependen de las horas: ECR (≈ 0.02 USD) y logs de CloudWat
 
 | Fecha | Horas encendido | Costo estimado | Costo real | Evidencia |
 |---|---|---|---|---|
-| | | | | |
+| 2026-12-05 | ~2 horas (11:06 am a 1:05 pm, con una pausa de ~16 min de destruir/recrear para probar reproducibilidad) | ≈ 0.16 USD (2 h x 0.0795 USD/hora) | El panel del Learner Lab mostro $1.6 de $50 tanto antes como después de la sesion. El contador del Learner Lab no se actualiza en tiempo real (tiene retraso de varias horas), por lo que el gasto real de hoy probablemente no se reflejara hasta mas tarde | evidencias/13_gasto_antes.png, evidencias/14_gasto_despues.png |
